@@ -1,0 +1,136 @@
+name: Nightly mods
+
+on:
+  push:
+    branches: [main, master]
+    paths: ['*/**', '.github/workflows/nightly.yml', '!**/*.md']
+  workflow_dispatch:
+    inputs:
+      mod:
+        description: Mod folder to build (empty = all)
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    outputs:
+      mods: ${{ steps.find.outputs.mods }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - id: find
+        env:
+          BEFORE: ${{ github.event.before }}
+          ONLY: ${{ inputs.mod }}
+        run: |
+          python3 - <<'PY'
+          import glob, json, os, re, subprocess
+
+          SKIP = set()                             # mod folders to leave out
+          EXTRA = {"CodeMiner": ["Iced.dll"]}      # third-party dlls a mod has to ship with
+          PROPS = "NativeModUI/GameRefs.props"
+
+          def changed_files():
+              if os.environ["GITHUB_EVENT_NAME"] != "push":
+                  return None
+              r = subprocess.run(["git", "diff", "--name-only", "--no-renames",
+                                  os.environ["BEFORE"], os.environ["GITHUB_SHA"]],
+                                 capture_output=True, text=True)
+              # first push or force push: the old commit is unknown, build everything
+              return r.stdout.splitlines() if r.returncode == 0 else None
+
+          changed = changed_files()
+          if changed is not None:
+              changed = [f for f in changed if not f.endswith(".md")]
+              if any(f == ".github/workflows/nightly.yml" or f.startswith("deps/") for f in changed):
+                  changed = None
+
+          only = os.environ.get("ONLY", "").strip()
+          mods = []
+          for proj in sorted(glob.glob("*/*.csproj")):
+              folder = os.path.dirname(proj)
+              if folder in SKIP or (only and folder != only):
+                  continue
+              xml = open(proj, encoding="utf-8-sig").read()
+
+              def prop(tag, default):
+                  m = re.search(rf"<{tag}>([^<$]+)</{tag}>", xml)
+                  return m.group(1).strip() if m else default
+
+              deps = [os.path.normpath(os.path.join(folder, os.path.dirname(p.replace("\\", "/"))))
+                      for p in re.findall(r'<ProjectReference\s+Include="([^"]+)"', xml)]
+              uses_props = "GameRefs.props" in xml
+
+              def affected(f):
+                  if f == PROPS:
+                      return uses_props
+                  if "/Example/" in f:
+                      return False
+                  return any(f.startswith(d + "/") for d in [folder, *deps])
+
+              if changed is not None and not any(map(affected, changed)):
+                  continue
+
+              assembly = prop("AssemblyName", os.path.splitext(os.path.basename(proj))[0])
+              name = prop("Product", assembly)
+              mods.append({
+                  "name": name,
+                  "slug": re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-"),
+                  "project": proj,
+                  "files": " ".join([assembly + ".dll", *EXTRA.get(folder, [])]),
+              })
+
+          print("Building:", [m["name"] for m in mods])
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write("mods=" + json.dumps(mods) + "\n")
+          PY
+
+  build:
+    needs: detect
+    if: needs.detect.outputs.mods != '[]'
+    runs-on: ubuntu-latest
+    name: ${{ matrix.mod.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        mod: ${{ fromJSON(needs.detect.outputs.mods) }}
+    concurrency:
+      group: nightly-${{ matrix.mod.slug }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build (no deploy)
+        run: >
+          dotnet build "${{ matrix.mod.project }}" -c Release
+          -p:DeployToGame=false
+          -p:RestoreAdditionalProjectSources=https://nuget.bepinex.dev/v3/index.json
+          -o "$RUNNER_TEMP/out"
+
+      # Only the listed files are packed, so game dlls copied to the output never get published.
+      - name: Zip
+        env:
+          FILES: ${{ matrix.mod.files }}
+          ZIP: ${{ matrix.mod.slug }}-nightly.zip
+        run: |
+          cd "$RUNNER_TEMP/out"
+          zip "$GITHUB_WORKSPACE/$ZIP" $FILES
+
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ matrix.mod.name }}
+          TAG: ${{ matrix.mod.slug }}-nightly
+        run: |
+          gh release delete "$TAG" --yes --cleanup-tag || true
+          gh release create "$TAG" "$TAG.zip" \
+            --target "$GITHUB_SHA" --title "$NAME" --prerelease \
+            --notes "Automatic build of $NAME from $GITHUB_SHA"

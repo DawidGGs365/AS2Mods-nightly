@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Game references, GameDir override and -p:DeployToGame=true come from NativeModUI's shared props.
+       Only the props file is used: CodeMiner does not depend on NativeModUI. -->
+  <Import Project="..\NativeModUI\GameRefs.props" />
+
+  <PropertyGroup>
+    <AssemblyName>CodeMiner</AssemblyName>
+    <Product>Code Miner</Product>
+    <RootNamespace>CodeMiner</RootNamespace>
+    <Version>1.1.0</Version>
+    <!-- Iced (disassembler) must ship next to CodeMiner.dll. -->
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Iced" Version="1.21.0" />
+  </ItemGroup>
+
+  <Target Name="DeployIced" AfterTargets="Build" Condition="'$(DeployToGame)' == 'true'">
+    <Copy SourceFiles="$(OutDir)Iced.dll" DestinationFolder="$(GameDir)\BepInEx\plugins" />
+  </Target>
+
+  <ItemGroup>
+    <Reference Include="UnityEngine.InputLegacyModule"><HintPath>$(Interop)\UnityEngine.InputLegacyModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.IMGUIModule"><HintPath>$(Interop)\UnityEngine.IMGUIModule.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+</Project>

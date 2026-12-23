@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="GameRefs.props" />
+
+  <PropertyGroup>
+    <AssemblyName>NativeModUI</AssemblyName>
+    <RootNamespace>NativeModUI</RootNamespace>
+    <Product>NativeModUI</Product>
+    <Version>1.2.0</Version>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Example\**" />
+  </ItemGroup>
+
+</Project>

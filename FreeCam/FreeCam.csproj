@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Game references, GameDir override and -p:DeployToGame=true come from NativeModUI's shared props. -->
+  <Import Project="..\NativeModUI\GameRefs.props" />
+
+  <PropertyGroup>
+    <AssemblyName>FreeCam</AssemblyName>
+    <Product>Free Camera</Product>
+    <RootNamespace>FreeCam</RootNamespace>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="Il2CppInterop.Runtime"><HintPath>$(Core)\Il2CppInterop.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.InputSystem"><HintPath>$(Interop)\Unity.InputSystem.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Rewired_Core"><HintPath>$(Interop)\Rewired_Core.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Cinemachine"><HintPath>$(Interop)\Cinemachine.dll</HintPath><Private>false</Private></Reference>
+    <!-- Reference only: NativeModUI.dll is its own plugin, never copied into this mod. -->
+    <ProjectReference Include="..\NativeModUI\NativeModUI.csproj" Private="false"
+                      SetConfiguration="Configuration=$(Configuration)"
+                      GlobalPropertiesToRemove="DeployToGame" />
+  </ItemGroup>
+
+</Project>

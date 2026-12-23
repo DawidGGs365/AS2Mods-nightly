@@ -1,0 +1,33 @@
+# .NET build artifacts
+**/bin/
+**/obj/
+
+# IDE
+**/.vscode/
+**/.vs/
+**/.idea/
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+*.cache
+
+# Archives (remove if you want to commit ZIPs)
+*.zip
+*.tar
+*.tar.gz
+*.tar.xz
+*.7z
+
+# Decompilation
+__DECOMP__/
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Visual Studio user settings
+*.user
+*.suo

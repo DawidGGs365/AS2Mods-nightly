@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Same game references as the framework (override GameDir there or with -p:GameDir=...). -->
+  <Import Project="..\GameRefs.props" />
+
+  <PropertyGroup>
+    <AssemblyName>NativeModUI.Example</AssemblyName>
+    <RootNamespace>ExampleMod</RootNamespace>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Private=false: NativeModUI.dll is installed as its own plugin, don't copy it next to this one. -->
+    <ProjectReference Include="..\NativeModUI.csproj" Private="false"
+                      SetConfiguration="Configuration=$(Configuration)"
+                      GlobalPropertiesToRemove="DeployToGame" />
+  </ItemGroup>
+
+</Project>

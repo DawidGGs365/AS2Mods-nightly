@@ -1,0 +1,67 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Unofficial Update: one BepInEx 6 IL2CPP plugin for Animal Shelter 2. Self-contained: every module's source is in src/.
+      src/Plugin.cs              start-up, module wiring, config import from the old standalone mods
+      src/Shared/                helpers every module uses (Translations, I2Terms, Pack)
+      src/Frameworks/<Name>/     NativeModUI (Mods tab in Settings), TabletExt (tablet apps)
+      src/Modules/<Name>/        one folder per module, namespace UnofficialUpdate.<Name>, entry point Module.Init
+      assets/PetDispensers/      embedded into the dll
+
+    References come from <repo>/deps (-p:DepsDir=... to override).
+    GameDir = Animal Shelter 2 install folder, only used for deploying.
+    Override:  dotnet build -c Release -p:GameDir="/path/to/Animal Shelter 2"
+    Deploy:    dotnet build -c Release -p:DeployToGame=true   (copies UnofficialUpdate.dll into $(GameDir)/BepInEx/plugins)
+  -->
+  <PropertyGroup>
+    <AssemblyName>UnofficialUpdate</AssemblyName>
+    <Product>Unofficial Update</Product>
+    <RootNamespace>UnofficialUpdate</RootNamespace>
+    <Version>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)src/MyPluginInfo.cs')), 'PLUGIN_VERSION\s*=\s*"([^"]+)"').Groups[1].Value)</Version>
+    <TargetFramework>net6.0</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <GameDir Condition="'$(GameDir)' == ''">$(MSBuildThisFileDirectory)..\..\..\..\SteamLibrary\steamapps\common\Animal Shelter 2</GameDir>
+    <DepsDir Condition="'$(DepsDir)' == ''">$(MSBuildThisFileDirectory)..\deps</DepsDir>
+    <Interop>$(DepsDir)</Interop>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="docs/**" />
+    <!-- Pet Dispensers' AS1 model, textures and shop icons, read by As1Assets as "PetDispensers/<file>". -->
+    <EmbeddedResource Include="assets\PetDispensers\*" LogicalName="PetDispensers/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.0.0-be.*" NoWarn="NU1603">
+      <IncludeAssets>compile</IncludeAssets>
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="AnimalShelter"><HintPath>$(Interop)\AnimalShelter.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Animancer"><HintPath>$(Interop)\Animancer.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="I2Localization"><HintPath>$(Interop)\I2Localization.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2Cppmscorlib"><HintPath>$(Interop)\Il2Cppmscorlib.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppSystem"><HintPath>$(Interop)\Il2CppSystem.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Mirror"><HintPath>$(Interop)\Mirror.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Sirenix.Serialization"><HintPath>$(Interop)\Sirenix.Serialization.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.TextMeshPro"><HintPath>$(Interop)\Unity.TextMeshPro.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AnimationModule"><HintPath>$(Interop)\UnityEngine.AnimationModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(Interop)\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ImageConversionModule"><HintPath>$(Interop)\UnityEngine.ImageConversionModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.PhysicsModule"><HintPath>$(Interop)\UnityEngine.PhysicsModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TextRenderingModule"><HintPath>$(Interop)\UnityEngine.TextRenderingModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UI"><HintPath>$(Interop)\UnityEngine.UI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UIModule"><HintPath>$(Interop)\UnityEngine.UIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="VisualDesignCafe.Rendering.Instancing"><HintPath>$(Interop)\VisualDesignCafe.Rendering.Instancing.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="VisualDesignCafe.Rendering.Nature"><HintPath>$(Interop)\VisualDesignCafe.Rendering.Nature.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <Target Name="DeployToGame" AfterTargets="Build" Condition="'$(DeployToGame)' == 'true'">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(GameDir)\BepInEx\plugins" />
+    <Message Importance="high" Text="Deployed $(TargetFileName) -> $(GameDir)\BepInEx\plugins" />
+  </Target>
+</Project>
