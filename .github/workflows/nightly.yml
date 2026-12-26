@@ -2,7 +2,7 @@ name: Nightly mods
 
 on:
   push:
-    branches: [main, master]
+    branches: [nightly]
     paths: ['*/**', '.github/workflows/nightly.yml', '!**/*.md']
   workflow_dispatch:
     inputs:
@@ -119,10 +119,10 @@ jobs:
       - name: Zip
         env:
           FILES: ${{ matrix.mod.files }}
-          ZIP: ${{ matrix.mod.slug }}-nightly.zip
+          ARCHIVE: ${{ matrix.mod.slug }}-nightly.zip
         run: |
           cd "$RUNNER_TEMP/out"
-          zip "$GITHUB_WORKSPACE/$ZIP" $FILES
+          zip "$GITHUB_WORKSPACE/$ARCHIVE" $FILES
 
       - name: Release
         env:
