@@ -17,8 +17,7 @@ The repository contains all my Animal Shelter 2 mods, along with the frameworks 
 | Free Camera | Lets you fly the camera around freely (F7). Requires NativeModUI. |
 | Encyclopedia Unlocker | Unlocks encyclopedia entries. |
 | NoDisconnectWindow | Removes the false "connection lost" popup in single-player. |
-| Code Miner | Developer tool for inspecting game code in-game (F9). |
-| Data Miner | Developer tool for dumping game data (F10). |
+| Code Miner | Developer tool for inspecting and dumping game code in-game (F9). |
 
 Nightly builds are built automatically. They're experimental and haven't necessarily been tested, so expect occasional bugs.
 
