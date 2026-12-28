@@ -57,3 +57,9 @@ dotnet build FreeCam/FreeCam.csproj -c Release -p:DeployToGame=true -p:GameDir="
 ## AI notice
 
 **All mods included in this repo were written with heavy AI assistance. That doesn't change the fact that I run basic tests before pushing and they mostly work. If you don't like it then just don't use my mods.**
+
+## Like the mods? Be part of the development.
+
+My mods are and always will be free and open source, but your support can help make them even better!
+
+[![Buy Me a Coffee](https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20coffee&emoji=&slug=DawidGGs&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff)](https://buymeacoffee.com/DawidGGs)
