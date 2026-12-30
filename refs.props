@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
-    <RefsDir Condition="'$(RefsDir)' == ''">$(MSBuildThisFileDirectory)../deps</RefsDir>
+    <RefsDir Condition="'$(RefsDir)' == ''">$(MSBuildThisFileDirectory)deps</RefsDir>
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
