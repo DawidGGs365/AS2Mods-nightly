@@ -1,36 +1,13 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
+  <Import Project="..\refs_local.props" Condition="Exists('..\refs_local.props')" />
+  <Import Project="..\refs.props" Condition="!Exists('..\refs_local.props')" />
+
   <PropertyGroup>
-    <TargetFramework>net6.0</TargetFramework>
     <AssemblyName>DLCUnlocker</AssemblyName>
     <Product>DLCUnlocker</Product>
     <RootNamespace>DLCUnlocker</RootNamespace>
     <Version>1.0.0</Version>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Nullable>enable</Nullable>
-    <LangVersion>latest</LangVersion>
-    <Platforms>AnyCPU;x64;x86</Platforms>
-    <DepsDir Condition="'$(DepsDir)' == ''">$(MSBuildThisFileDirectory)..\deps</DepsDir>
-    <Interop>$(DepsDir)</Interop>
   </PropertyGroup>
-
-  <!-- NuGet source: https://nuget.bepinex.dev/v3/index.json -->
-  <ItemGroup>
-    <PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.*-*" />
-  </ItemGroup>
-  <ItemGroup>
-    <Reference Include="AnimalShelter">
-      <HintPath>$(Interop)\AnimalShelter.dll</HintPath><Private>false</Private>
-    </Reference>
-    <Reference Include="Il2Cppmscorlib">
-      <HintPath>$(Interop)\Il2Cppmscorlib.dll</HintPath><Private>false</Private>
-    </Reference>
-    <Reference Include="Mirror">
-      <HintPath>$(Interop)\Mirror.dll</HintPath><Private>false</Private>
-    </Reference>
-    <Reference Include="UnityEngine.CoreModule">
-      <HintPath>$(Interop)\UnityEngine.CoreModule.dll</HintPath><Private>false</Private>
-    </Reference>
-  </ItemGroup>
 
 </Project>

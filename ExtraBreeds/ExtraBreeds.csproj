@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Game references, GameDir override and -p:DeployToGame=true come from NativeModUI's shared props. -->
-  <Import Project="..\NativeModUI\GameRefs.props" />
+  <Import Project="..\refs_local.props" Condition="Exists('..\refs_local.props')" />
+  <Import Project="..\refs.props" Condition="!Exists('..\refs_local.props')" />
 
   <PropertyGroup>
     <AssemblyName>ExtraBreeds</AssemblyName>
@@ -12,7 +12,6 @@
 
   <ItemGroup>
     <Compile Remove="research/**;tools/**" />
-    <Reference Include="Il2CppInterop.Runtime"><HintPath>$(Core)\Il2CppInterop.Runtime.dll</HintPath><Private>false</Private></Reference>
   </ItemGroup>
 
 </Project>

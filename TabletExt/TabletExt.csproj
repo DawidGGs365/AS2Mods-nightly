@@ -1,25 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Game references, GameDir override and -p:DeployToGame=true come from NativeModUI's shared props.
-       Only the props file is used: TabletExt does not depend on NativeModUI. -->
-  <Import Project="..\NativeModUI\GameRefs.props" />
+  <Import Project="..\refs_local.props" Condition="Exists('..\refs_local.props')" />
+  <Import Project="..\refs.props" Condition="!Exists('..\refs_local.props')" />
 
   <PropertyGroup>
     <AssemblyName>TabletExt</AssemblyName>
     <RootNamespace>TabletExt</RootNamespace>
     <Product>TabletExt</Product>
     <Version>1.2.0</Version>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
     <Compile Remove="Example\**" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Reference Include="UnityEngine.AnimationModule"><HintPath>$(Interop)\UnityEngine.AnimationModule.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="UnityEngine.ImageConversionModule"><HintPath>$(Interop)\UnityEngine.ImageConversionModule.dll</HintPath><Private>false</Private></Reference>
   </ItemGroup>
 
 </Project>

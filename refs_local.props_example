@@ -1,0 +1,27 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <GameDir Condition="'$(GameDir)' == ''">/mnt/ntfs-data/SteamLibrary/steamapps/common/Animal Shelter 2</GameDir>
+    <RefsDir Condition="'$(RefsDir)' == ''">$(GameDir)/BepInEx/interop</RefsDir>
+    <ExtraRefs Condition="'$(ExtraRefs)' == ''">$(GameDir)/BepInEx/plugins</ExtraRefs>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>latest</LangVersion>
+    <Interop>$(RefsDir)</Interop>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.0.0-be.*" NoWarn="NU1603">
+      <IncludeAssets>compile</IncludeAssets>
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </PackageReference>
+    <Reference Include="$(RefsDir)/*.dll" Private="false"/>
+    <Reference Include="$(ExtraRefs)/NativeModUI.dll" Private="false"/>
+  </ItemGroup>
+
+  <Target Name="DeployToGame" AfterTargets="Build" Condition="'$(DeployToGame)' == 'true'">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(GameDir)/BepInEx/plugins" />
+    <Message Importance="high" Text="Deployed $(TargetFileName) -> $(GameDir)/BepInEx/plugins" />
+  </Target>
+</Project>

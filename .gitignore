@@ -31,3 +31,5 @@ Desktop.ini
 # Visual Studio user settings
 *.user
 *.suo
+
+refs_local.props
